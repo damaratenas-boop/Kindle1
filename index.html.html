@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Damar</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    background-color: #ffffff;
+    color: #000000;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.35;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px;
+  }
+  .app-frame {
+    border: 3px solid #000000;
+    background: #ffffff;
+    padding: 10px;
+    position: relative;
+  }
+  header {
+    border-bottom: 3px solid #000000;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 25px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  .subtitle {
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    margin-top: 4px;
+    font-weight: bold;
+  }
+  .storage-badge {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    border: 1.5px solid #000000;
+    padding: 3px 8px;
+    font-weight: bold;
+  }
+  .skull-icon {
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    display: inline-block;
+  }
+
+  /* Navegación híbrida CSS Radio + JS */
+  .nav-radio {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+  }
+  nav.tabs {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 6px 0;
+    margin: 0 -6px 10px -6px;
+  }
+  .tab-btn {
+    display: table-cell;
+    background: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    padding: 11px 4px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    cursor: pointer !important;
+    text-align: center;
+    user-select: none;
+    pointer-events: auto !important;
+  }
+  #radPortada:checked ~ nav.tabs label[for="radPortada"],
+  #radLibros:checked ~ nav.tabs label[for="radLibros"],
+  #radRacha:checked ~ nav.tabs label[for="radRacha"] {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  .view {
+    display: none;
+  }
+  #radPortada:checked ~ #viewPortada,
+  #radLibros:checked ~ #viewLibros,
+  #radRacha:checked ~ #viewRacha {
+    display: block;
+  }
+
+  /* Cover View */
+  .cover-box {
+    text-align: center;
+    border: 2px solid #000000;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .cover-img {
+    max-width: 100%;
+    width: 280px;
+    height: auto;
+    border: 2px solid #000000;
+    display: block;
+    margin: 0 auto 10px auto;
+  }
+  .stats-bar {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border: 2px solid #000000;
+    margin-bottom: 10px;
+  }
+  .stat-cell {
+    display: table-cell;
+    padding: 7px 4px;
+    text-align: center;
+    border-right: 2px solid #000000;
+  }
+  .stat-cell:last-child {
+    border-right: none;
+  }
+  .stat-num {
+    font-size: 21px;
+    font-weight: bold;
+    display: block;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  /* Bookshelf Spines */
+  .shelf-section {
+    border: 2px solid #000000;
+    padding: 10px;
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .spines-rack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 6px;
+    min-height: 150px;
+    padding: 10px 8px 8px 8px;
+    border-bottom: 6px solid #000000;
+    background: #ffffff;
+  }
+  .spine-item {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 54px;
+    min-height: 138px;
+    max-height: 195px;
+    border: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    padding: 6px 4px;
+    cursor: pointer !important;
+    text-align: center;
+    pointer-events: auto !important;
+    user-select: none;
+  }
+  .spine-item.reading {
+    background: #000000;
+    color: #ffffff;
+  }
+  .spine-item.finished {
+    background: #e2e2e2;
+    color: #000000;
+  }
+  .spine-top-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+  .spine-title {
+    font-size: 13px;
+    font-weight: bold;
+    font-family: Georgia, "Times New Roman", serif;
+    writing-mode: vertical-rl;
+    -webkit-writing-mode: vertical-rl;
+    -ms-writing-mode: tb-rl;
+    text-orientation: mixed;
+    max-height: 125px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.15;
+    letter-spacing: 0.5px;
+  }
+  .spine-meta {
+    font-size: 10px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    margin-top: 4px;
+    writing-mode: horizontal-tb;
+    white-space: nowrap;
+  }
+  .spine-pct, .spine-skull {
+    font-size: 10px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    white-space: nowrap;
+    margin-bottom: 2px;
+  }
+
+  /* Forms & Action Controls */
+  .form-box {
+    border: 2px solid #000000;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #ffffff;
+  }
+  .form-box.editing-mode {
+    border-width: 3px;
+    background: #f5f5f5;
+  }
+  .form-row {
+    margin-bottom: 8px;
+  }
+  label.field-lbl {
+    display: block;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    border: 2px solid #000000;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 8px;
+    font-size: 15px;
+    font-family: Georgia, serif;
+    border-radius: 0;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+  }
+  .grid-2 {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-spacing: 8px 0;
+    margin: 0 -8px 8px -8px;
+  }
+  .grid-2 > div {
+    display: table-cell;
+  }
+  button.btn, .btn {
+    display: inline-block;
+    border: 2px solid #000000 !important;
+    background: #000000 !important;
+    color: #ffffff !important;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    cursor: pointer !important;
+    text-align: center;
+    text-decoration: none !important;
+    user-select: none;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    border-radius: 0;
+    -webkit-appearance: none;
+  }
+  button.btn-outline, .btn-outline {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  button.btn-block, .btn-block {
+    display: block;
+    width: 100%;
+  }
+  button.btn-sm, .btn-sm {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  /* Book Cards List */
+  .book-card {
+    border: 2px solid #000000;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #ffffff;
+  }
+  .book-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .book-title {
+    font-size: 17px;
+    font-weight: bold;
+  }
+  .book-author {
+    font-size: 13px;
+    font-style: italic;
+  }
+  .badge {
+    border: 1.5px solid #000000;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .progress-wrap {
+    border: 2px solid #000000;
+    height: 15px;
+    width: 100%;
+    margin: 6px 0;
+    background: #ffffff;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #000000;
+    width: 0%;
+  }
+  .book-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .page-quick-input {
+    width: 78px !important;
+    padding: 6px !important;
+    font-size: 14px !important;
+  }
+
+  /* Calendar & Streaks */
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .cal-grid {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .cal-row {
+    display: table-row;
+  }
+  .cal-cell {
+    display: table-cell;
+    border: 1.5px solid #000000;
+    text-align: center;
+    vertical-align: middle;
+    height: 40px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer !important;
+    color: #000000;
+    pointer-events: auto !important;
+  }
+  .cal-head {
+    background: #000000;
+    color: #ffffff;
+    height: 28px;
+    font-size: 11px;
+    cursor: default !important;
+  }
+  .cal-cell.read-day {
+    background: #000000;
+    color: #ffffff;
+  }
+  .cal-cell.today {
+    outline: 3px solid #000000;
+    outline-offset: -4px;
+  }
+  .cal-cell.empty {
+    background: #f2f2f2;
+    cursor: default !important;
+  }
+
+  /* Status Banner */
+  .msg-bar {
+    border: 2px solid #000000;
+    background: #000000;
+    color: #ffffff;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    display: none;
+  }
+  .inline-save-note {
+    margin-top: 8px;
+    padding: 6px 8px;
+    border: 1.5px dashed #000000;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    display: none;
+  }
+  .empty-note {
+    font-size: 13px;
+    font-style: italic;
+    padding: 12px 4px;
+    text-align: center;
+    width: 100%;
+  }
+  .backup-box {
+    border: 2px solid #000000;
+    padding: 10px;
+    margin-top: 10px;
+    background: #fafafa;
+  }
+
+    button, .btn, .tab-btn, .spine-item, .cal-day {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.14);
+    }
+
+  
+    button, .btn, .tab-btn, .spine-item, .cal-day {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.14);
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="app-frame" id="appRoot">
+  <header>
+    <div class="header-row">
+      <svg class="skull-icon" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2">
+        <path d="M12 2C7 2 4 5.5 4 10c0 2.8 1.4 5.1 3.5 6.3V20h9v-3.7C18.6 15.1 20 12.8 20 10c0-4.5-3-8-8-8z"/>
+        <circle cx="9" cy="10.5" r="1.8" fill="#000000"/>
+        <circle cx="15" cy="10.5" r="1.8" fill="#000000"/>
+        <path d="M12 13l-1 2h2l-1-2z" fill="#000000"/>
+        <line x1="9.5" y1="17.5" x2="9.5" y2="20"/>
+        <line x1="12" y1="17.5" x2="12" y2="20"/>
+        <line x1="14.5" y1="17.5" x2="14.5" y2="20"/>
+      </svg>
+      <h1>Biblioteca Damar</h1>
+      <svg class="skull-icon" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2">
+        <path d="M12 2C7 2 4 5.5 4 10c0 2.8 1.4 5.1 3.5 6.3V20h9v-3.7C18.6 15.1 20 12.8 20 10c0-4.5-3-8-8-8z"/>
+        <circle cx="9" cy="10.5" r="1.8" fill="#000000"/>
+        <circle cx="15" cy="10.5" r="1.8" fill="#000000"/>
+        <path d="M12 13l-1 2h2l-1-2z" fill="#000000"/>
+        <line x1="9.5" y1="17.5" x2="9.5" y2="20"/>
+        <line x1="12" y1="17.5" x2="12" y2="20"/>
+        <line x1="14.5" y1="17.5" x2="14.5" y2="20"/>
+      </svg>
+    </div>
+    <div class="subtitle" id="kindleDateDisplay">Biblioteca Personal E-Ink</div>
+    <div class="storage-badge" id="storageStatusBadge">Guardado activo ✓</div>
+  </header>
+
+  <div id="statusMsg" class="msg-bar">
+    <span id="statusMsgText"></span>
+    <button type="button" class="btn btn-outline btn-sm" id="btnUndoDelete" onclick="bdUndoDelete(); return false;" style="display:none;">Deshacer</button>
+  </div>
+
+  <input type="radio" name="navtab" id="radPortada" class="nav-radio" checked>
+  <input type="radio" name="navtab" id="radLibros" class="nav-radio">
+  <input type="radio" name="navtab" id="radRacha" class="nav-radio">
+
+  <nav class="tabs">
+    <label for="radPortada" class="tab-btn" id="tabPortada" onclick="bdSwitchTab('Portada');">Portada</label>
+    <label for="radLibros" class="tab-btn" id="tabLibros" onclick="bdSwitchTab('Libros');">Mis Libros (<span id="countBadge">0</span>)</label>
+    <label for="radRacha" class="tab-btn" id="tabRacha" onclick="bdSwitchTab('Racha');">Racha (<span id="streakBadge">0</span>d)</label>
+  </nav>
+
+  <!-- VIEW 1: PORTADA & ESTANTERIA -->
+  <section id="viewPortada" class="view">
+    <div class="stats-bar">
+      <div class="stat-cell">
+        <span class="stat-num" id="statStreak">0</span>
+        <span class="stat-lbl">Racha Días</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num" id="statReading">0</span>
+        <span class="stat-lbl">Leyendo</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num" id="statFinished">0</span>
+        <span class="stat-lbl">Terminados</span>
+      </div>
+    </div>
+
+    <div class="cover-box">
+      <img class="cover-img" alt="Portada Biblioteca Damar" src="data:image/png;base64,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">
+      <button type="button" class="btn btn-block" id="btnQuickToday" onclick="bdQuickToday(); return false;">&#9760; Registrar Lectura de Hoy (Sumar Racha)</button>
+    </div>
+
+    <div class="shelf-section">
+      <div class="section-title">
+        <span>Estantería Visual (Toca un lomo para editar)</span>
+        <span>&#9760;</span>
+      </div>
+      <div class="spines-rack" id="spinesContainer">
+        <div class="empty-note">Tu estantería está vacía. Toca "Mis Libros" para agregar tus lecturas.</div>
+      </div>
+    </div>
+    <div class="shelf-section" style="margin-top:8px;">
+      <div class="section-title">
+        <span>Registro de Cambios (localStorage)</span>
+        <span>&#9760;</span>
+      </div>
+      <div id="changeLogContainer"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: MIS LIBROS (AGREGAR, EDITAR, BORRAR) -->
+  <section id="viewLibros" class="view">
+    <div class="form-box" id="bookFormBox" role="form">
+      <div class="section-title">
+        <span id="formHeading">&#9760; Agregar Nuevo Libro</span>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCancelEdit" onclick="bdResetForm(); return false;" style="display:none;">Cancelar Edición</button>
+      </div>
+      <input type="hidden" id="editBookId" value="">
+      <div class="form-row">
+        <label class="field-lbl" for="inputTitle">Título del libro *</label>
+        <input type="text" id="inputTitle" oninput="bdAutoSaveDraft()" onchange="bdAutoSaveDraft()" onkeydown="if(event && event.keyCode===13){bdSaveBook();return false;}" placeholder="Escribe el título del libro...">
+      </div>
+      <div class="form-row">
+        <label class="field-lbl" for="inputAuthor">Autor / Autora</label>
+        <input type="text" id="inputAuthor" oninput="bdAutoSaveDraft()" onchange="bdAutoSaveDraft()" placeholder="Nombre del autor (opcional)">
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-lbl" for="inputReadPages">Páginas leídas</label>
+          <input type="number" id="inputReadPages" min="0" value="0" oninput="bdAutoSaveDraft()" onchange="bdAutoSaveDraft()">
+        </div>
+        <div>
+          <label class="field-lbl" for="inputTotalPages">Total páginas</label>
+          <input type="number" id="inputTotalPages" min="1" value="300" oninput="bdAutoSaveDraft()" onchange="bdAutoSaveDraft()">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="field-lbl" for="inputStatus">Estado</label>
+        <select id="inputStatus" onchange="bdAutoSaveDraft()">
+          <option value="reading">Leyendo actualmente</option>
+          <option value="pending">Por leer (Pendiente)</option>
+          <option value="finished">Terminado</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-block" id="btnSaveBook" onclick="window.bdForceSaveNow(); return false;">&#9760; Guardar Libro en localStorage</button>
+      <div id="liveSaveBox" style="margin-top:8px;padding:6px 8px;border:2px solid #000000;background:#ffffff;color:#000000;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;">Estado: Listo · Libros guardados: <span id="liveSavedCount">0</span></div>
+      <div id="saveInlineStatus" class="inline-save-note"></div>
+      <button type="button" class="btn btn-outline btn-block" id="btnDeleteEditingBook" onclick="bdDeleteCurrentEditing(); return false;" style="display:none; margin-top:6px;">&#9760; Borrar Libro</button>
+    </div>
+
+    <div class="section-title">
+      <span>Lista de Lecturas (<span id="librosViewCount">0</span>)</span>
+      <button type="button" class="btn btn-outline btn-sm" id="btnClearAll" onclick="bdClearAll(); return false;">Borrar Todo</button>
+    </div>
+    <div id="booksListContainer"></div>
+
+    <div class="backup-box">
+      <div class="section-title">
+        <span>Guardar Archivo / Respaldo</span>
+        <span>&#9760;</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" class="btn btn-sm" id="btnDownloadHtml" onclick="bdDownloadHtmlSnapshot(); return false;">Descargar HTML con Cambios</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnExportJson" onclick="bdExportJson(); return false;">Copiar Respaldo JSON</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnImportJson" onclick="bdImportJson(); return false;">Restaurar JSON</button>
+      </div>
+      <textarea id="backupArea" rows="3" placeholder="Aquí se muestra tu respaldo JSON para copiar o pegar..."></textarea>
+    </div>
+  </section>
+
+  <!-- VIEW 3: CALENDARIO Y RACHAS KINDLE -->
+  <section id="viewRacha" class="view">
+    <div class="stats-bar">
+      <div class="stat-cell">
+        <span class="stat-num" id="calCurrentStreak">0</span>
+        <span class="stat-lbl">Racha Actual</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num" id="calBestStreak">0</span>
+        <span class="stat-lbl">Mejor Racha</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num" id="calTotalDays">0</span>
+        <span class="stat-lbl">Días Leídos</span>
+      </div>
+    </div>
+
+    <div class="form-box">
+      <div class="cal-header">
+        <button type="button" class="btn btn-outline btn-sm" id="btnPrevMonth" onclick="bdChangeMonth(-1); return false;">« Ant</button>
+        <strong id="calMonthLabel">Mes Año</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="btnNextMonth" onclick="bdChangeMonth(1); return false;">Sig »</button>
+      </div>
+      <div id="calendarGrid" class="cal-grid"></div>
+      <p style="font-size:12px; margin-top:8px; font-family:Arial,sans-serif;">
+        <strong>&#9760; Automático y Manual:</strong> Al guardar o editar un libro o actualizar sus páginas, hoy se marca automáticamente en tu racha. También puedes tocar cualquier día del calendario para marcar o desmarcar lectura.
+      </p>
+    </div>
+  </section>
+</div>
+
+<script id="initialStateSeed" type="application/json">{"books":[],"readDates":{}}</script>
+<script>
+  window.onerror = function(msg, url, line) {
+    try {
+      var info = "JS Error (L" + line + "): " + msg;
+      var s1 = document.getElementById("statusMsg");
+      var t1 = document.getElementById("statusMsgText");
+      var s2 = document.getElementById("saveInlineStatus");
+      if (t1) t1.textContent = info;
+      if (s1) s1.style.display = "block";
+      if (s2) { s2.textContent = info; s2.style.display = "block"; }
+    } catch (e) {}
+    return false;
+  };
+  var STORAGE_KEY = "biblioteca_damar_kindle_v1";
+  var MEMORY_FALLBACK = null;
+  var localStorageAvailable = false;
+  var actionLocks = {};
+  var undoSnapshot = null;
+
+  var state = {
+    books: [],
+    readDates: {},
+    draft: null,
+    changeLog: []
+  };
+
+  var todayObj = new Date();
+  var viewYear = todayObj.getFullYear();
+  var viewMonth = todayObj.getMonth();
+  var msgTimer = null;
+
+  var MONTHS_ES = [
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+  ];
+  var DAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+  function isLocked(key) {
+    var now = new Date().getTime();
+    var prev = actionLocks[key] || 0;
+    if ((now - prev) < 220) {
+      return true;
+    }
+    actionLocks[key] = now;
+    return false;
+  }
+
+  function pad2(n) {
+    var s = String(n);
+    return s.length < 2 ? "0" + s : s;
+  }
+
+  function formatDateKey(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function getTodayKey() {
+    return formatDateKey(new Date());
+  }
+
+  function isArr(v) {
+    return Object.prototype.toString.call(v) === "[object Array]";
+  }
+
+  function checkLocalStorage() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        var testKey = "__bd_test__";
+        window.localStorage.setItem(testKey, "1");
+        var ok = window.localStorage.getItem(testKey) === "1";
+        window.localStorage.removeItem(testKey);
+        return ok;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function updateStorageBadge(savedNow) {
+    var badge = document.getElementById("storageStatusBadge");
+    if (!badge) return;
+    var totalBooks = state && state.books ? state.books.length : 0;
+    if (localStorageAvailable) {
+      badge.textContent = savedNow
+        ? "localStorage: Guardado ✓ (" + totalBooks + " libros)"
+        : "localStorage: Activo ✓ (" + totalBooks + " libros)";
+    } else {
+      badge.textContent = savedNow
+        ? "Guardado en sesión ✓ (" + totalBooks + " libros)"
+        : "Guardado activo en esta sesión";
+    }
+  }
+
+  function showMessage(text, allowUndo) {
+    var bar = document.getElementById("statusMsg");
+    var txtEl = document.getElementById("statusMsgText");
+    var undoBtn = document.getElementById("btnUndoDelete");
+    var inlineNote = document.getElementById("saveInlineStatus");
+    if (txtEl) txtEl.textContent = text;
+    if (undoBtn) {
+      undoBtn.style.display = allowUndo ? "inline-block" : "none";
+    }
+    if (bar) {
+      bar.style.display = "block";
+      bar.style.visibility = "visible";
+      bar.style.opacity = "1";
+    }
+    if (inlineNote) {
+      inlineNote.textContent = text;
+      inlineNote.style.display = "block";
+      inlineNote.style.visibility = "visible";
+      inlineNote.style.opacity = "1";
+    }
+    if (msgTimer) clearTimeout(msgTimer);
+    msgTimer = setTimeout(function() {
+      if (bar) bar.style.display = "none";
+      if (undoBtn) undoBtn.style.display = "none";
+    }, 8000);
+  }
+
+  function loadState() {
+    localStorageAvailable = checkLocalStorage();
+    var raw = null;
+
+    if (localStorageAvailable) {
+      try {
+        raw = window.localStorage.getItem(STORAGE_KEY);
+      } catch (e1) {}
+    }
+
+    if (!raw) {
+      try {
+        if (window.name && window.name.indexOf("BDAMAR:") === 0) {
+          raw = window.name.substring(7);
+        }
+      } catch (e2) {}
+    }
+
+    if (!raw && MEMORY_FALLBACK) {
+      raw = MEMORY_FALLBACK;
+    }
+
+    if (!raw) {
+      var seedEl = document.getElementById("initialStateSeed");
+      if (seedEl && seedEl.textContent) {
+        raw = seedEl.textContent;
+      }
+    }
+
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.books = isArr(parsed.books) ? parsed.books : [];
+          state.readDates = (parsed.readDates && typeof parsed.readDates === "object") ? parsed.readDates : {};
+          state.draft = (parsed.draft && typeof parsed.draft === "object") ? parsed.draft : null;
+          state.changeLog = isArr(parsed.changeLog) ? parsed.changeLog : [];
+        }
+      } catch (e3) {}
+    }
+    updateStorageBadge(false);
+  }
+
+  function saveState() {
+    var serialized = JSON.stringify(state);
+    MEMORY_FALLBACK = serialized;
+
+    var seedEl = document.getElementById("initialStateSeed");
+    if (seedEl) {
+      seedEl.textContent = serialized;
+    }
+
+    try {
+      window.name = "BDAMAR:" + serialized;
+    } catch (e1) {}
+
+    var wroteLs = false;
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, serialized);
+        localStorageAvailable = true;
+        wroteLs = true;
+      }
+    } catch (e2) {
+      localStorageAvailable = false;
+    }
+
+    updateStorageBadge(true);
+    return wroteLs;
+  }
+
+  function enableAllControls() {
+    var tags = ["button", "input", "select", "textarea"];
+    for (var t = 0; t < tags.length; t++) {
+      var els = document.getElementsByTagName(tags[t]);
+      for (var i = 0; i < els.length; i++) {
+        els[i].disabled = false;
+        els[i].removeAttribute("disabled");
+        els[i].style.pointerEvents = "auto";
+        els[i].style.cursor = (tags[t] === "button") ? "pointer" : "auto";
+      }
+    }
+    var formFields = ["inputTitle", "inputAuthor", "inputReadPages", "inputTotalPages", "inputStatus"];
+    for (var f = 0; f < formFields.length; f++) {
+      var fEl = document.getElementById(formFields[f]);
+      if (fEl) {
+        fEl.disabled = false;
+        fEl.oninput = function() { bdAutoSaveDraft(); };
+        fEl.onchange = function() { bdAutoSaveDraft(); };
+      }
+    }
+  }
+
+  function markDateRead(dateKey, silent) {
+    state.readDates[dateKey] = true;
+    saveState();
+    if (!silent) {
+      showMessage("☠ Lectura registrada para " + dateKey + " y guardada.", false);
+    }
+  }
+
+  function bdToggleDate(dateKey) {
+    if (!dateKey || isLocked("date:" + dateKey)) return;
+    if (state.readDates[dateKey]) {
+      delete state.readDates[dateKey];
+      saveState();
+      renderAll();
+      showMessage("Día " + dateKey + " desmarcado y guardado.", false);
+    } else {
+      state.readDates[dateKey] = true;
+      saveState();
+      renderAll();
+      showMessage("☠ Día " + dateKey + " sumado a tu racha y guardado.", false);
+    }
+  }
+
+  function calculateStreaks() {
+    var allKeys = Object.keys(state.readDates);
+    var keys = [];
+    for (var k = 0; k < allKeys.length; k++) {
+      if (state.readDates[allKeys[k]]) {
+        keys.push(allKeys[k]);
+      }
+    }
+    keys.sort();
+
+    var totalDays = keys.length;
+    if (totalDays === 0) {
+      return { current: 0, best: 0, total: 0 };
+    }
+
+    var best = 1;
+    var temp = 1;
+    for (var i = 1; i < keys.length; i++) {
+      var p1 = keys[i - 1].split("-");
+      var p2 = keys[i].split("-");
+      var prev = new Date(parseInt(p1[0], 10), parseInt(p1[1], 10) - 1, parseInt(p1[2], 10), 12, 0, 0);
+      var curr = new Date(parseInt(p2[0], 10), parseInt(p2[1], 10) - 1, parseInt(p2[2], 10), 12, 0, 0);
+      var diffDays = Math.round((curr.getTime() - prev.getTime()) / 86400000);
+      if (diffDays === 1) {
+        temp++;
+        if (temp > best) best = temp;
+      } else if (diffDays > 1) {
+        temp = 1;
+      }
+    }
+
+    var now = new Date();
+    var todayKey = formatDateKey(now);
+    var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    var yesterdayKey = formatDateKey(yesterday);
+
+    var current = 0;
+    var checkDate = null;
+    if (state.readDates[todayKey]) {
+      checkDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    } else if (state.readDates[yesterdayKey]) {
+      checkDate = yesterday;
+    }
+
+    if (checkDate) {
+      while (true) {
+        var key = formatDateKey(checkDate);
+        if (state.readDates[key]) {
+          current++;
+          checkDate = new Date(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+    }
+
+    return { current: current, best: best, total: totalDays };
+  }
+
+  function updateKindleClock() {
+    var now = new Date();
+    var dayName = DAYS_ES[now.getDay()];
+    var dayNum = now.getDate();
+    var monthName = MONTHS_ES[now.getMonth()];
+    var year = now.getFullYear();
+    var el = document.getElementById("kindleDateDisplay");
+    if (el) {
+      el.textContent = "Kindle conectado: " + dayName + ", " + dayNum + " de " + monthName + " " + year;
+    }
+  }
+
+  function activateSectionButtons(sectionId) {
+    var root = sectionId ? document.getElementById(sectionId) : document;
+    if (!root) root = document;
+    var btns = root.getElementsByTagName("button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].disabled = false;
+      btns[i].removeAttribute("disabled");
+      btns[i].style.pointerEvents = "auto";
+      btns[i].style.opacity = "1";
+      btns[i].style.cursor = "pointer";
+    }
+    if (typeof bindDirectButtonHandlers === "function") {
+      bindDirectButtonHandlers();
+    }
+  }
+
+  function bdSwitchTab(tabName) {
+    if (!tabName) return;
+    var tabs = ["Portada", "Libros", "Racha"];
+    for (var i = 0; i < tabs.length; i++) {
+      var name = tabs[i];
+      var isTarget = (name === tabName);
+      var rad = document.getElementById("rad" + name);
+      if (rad) rad.checked = isTarget;
+      var view = document.getElementById("view" + name);
+      if (view) view.style.display = isTarget ? "block" : "none";
+      var lbl = document.getElementById("tab" + name);
+      if (lbl) {
+        lbl.style.backgroundColor = isTarget ? "#000000" : "#ffffff";
+        lbl.style.color = isTarget ? "#ffffff" : "#000000";
+        lbl.style.pointerEvents = "auto";
+      }
+    }
+    enableAllControls();
+    activateSectionButtons("view" + tabName);
+    if (tabName === "Portada") {
+      renderSpines();
+      renderChangeLog();
+      activateSectionButtons("viewPortada");
+    } else if (tabName === "Libros") {
+      renderBooksList();
+      activateSectionButtons("viewLibros");
+    } else if (tabName === "Racha") {
+      renderCalendar();
+      activateSectionButtons("viewRacha");
+    }
+  }
+
+  function bdAutoSaveDraft() {
+    var titleEl = document.getElementById("inputTitle");
+    var authorEl = document.getElementById("inputAuthor");
+    var readEl = document.getElementById("inputReadPages");
+    var totalEl = document.getElementById("inputTotalPages");
+    var statusEl = document.getElementById("inputStatus");
+    var editIdEl = document.getElementById("editBookId");
+    if (!titleEl) return;
+
+    var tVal = titleEl.value;
+    var aVal = authorEl ? authorEl.value : "";
+    var rVal = readEl ? readEl.value : "0";
+    var totVal = totalEl ? totalEl.value : "300";
+    var sVal = statusEl ? statusEl.value : "reading";
+    var eId = editIdEl ? editIdEl.value : "";
+
+    if (!tVal && !aVal && !eId && (rVal === "0" || rVal === "") && totVal === "300") {
+      state.draft = null;
+    } else {
+      state.draft = {
+        editId: eId,
+        title: tVal,
+        author: aVal,
+        readPages: rVal,
+        totalPages: totVal,
+        status: sVal
+      };
+    }
+    if (eId) {
+      var cleanTitle = String(tVal || "").trim();
+      var cleanAuthor = String(aVal || "").trim();
+      var rNum = parseInt(rVal, 10);
+      var totNum = parseInt(totVal, 10);
+      if (isNaN(totNum) || totNum < 1) totNum = 1;
+      if (isNaN(rNum) || rNum < 0) rNum = 0;
+      if (rNum > totNum) rNum = totNum;
+      for (var i = 0; i < state.books.length; i++) {
+        if (state.books[i].id === eId) {
+          if (cleanTitle) state.books[i].title = cleanTitle;
+          state.books[i].author = cleanAuthor;
+          state.books[i].readPages = rNum;
+          state.books[i].totalPages = totNum;
+          state.books[i].status = sVal || "reading";
+          break;
+        }
+      }
+      renderSpines();
+    }
+    saveState();
+  }
+
+  function bdRestoreDraft() {
+    if (!state.draft || typeof state.draft !== "object") return;
+    var d = state.draft;
+    var titleEl = document.getElementById("inputTitle");
+    if (!titleEl) return;
+    if (d.editId) {
+      document.getElementById("editBookId").value = d.editId;
+      document.getElementById("formHeading").textContent = "☠ Editando borrador guardado";
+      document.getElementById("btnSaveBook").textContent = "☠ Guardar Cambios en localStorage";
+      document.getElementById("btnCancelEdit").style.display = "inline-block";
+      var delEditBtn = document.getElementById("btnDeleteEditingBook");
+      if (delEditBtn) delEditBtn.style.display = "block";
+    }
+    titleEl.value = d.title || "";
+    if (document.getElementById("inputAuthor")) document.getElementById("inputAuthor").value = d.author || "";
+    if (document.getElementById("inputReadPages")) document.getElementById("inputReadPages").value = d.readPages !== undefined ? String(d.readPages) : "0";
+    if (document.getElementById("inputTotalPages")) document.getElementById("inputTotalPages").value = d.totalPages !== undefined ? String(d.totalPages) : "300";
+    if (document.getElementById("inputStatus") && d.status) document.getElementById("inputStatus").value = d.status;
+  }
+
+  function bdResetForm() {
+    document.getElementById("editBookId").value = "";
+    document.getElementById("inputTitle").value = "";
+    document.getElementById("inputAuthor").value = "";
+    document.getElementById("inputReadPages").value = "0";
+    document.getElementById("inputTotalPages").value = "300";
+    document.getElementById("inputStatus").value = "reading";
+    document.getElementById("formHeading").textContent = "☠ Agregar Nuevo Libro";
+    document.getElementById("btnSaveBook").textContent = "☠ Guardar Libro en localStorage";
+    document.getElementById("btnCancelEdit").style.display = "none";
+    var delEditBtn = document.getElementById("btnDeleteEditingBook");
+    if (delEditBtn) delEditBtn.style.display = "none";
+    var box = document.getElementById("bookFormBox");
+    if (box) box.className = "form-box";
+    state.draft = null;
+    saveState();
+    enableAllControls();
+  }
+
+  function bdStartEdit(id) {
+    if (isLocked("edit:" + id)) return;
+    var book = null;
+    for (var i = 0; i < state.books.length; i++) {
+      if (state.books[i].id === id) {
+        book = state.books[i];
+        break;
+      }
+    }
+    if (!book) return;
+
+    document.getElementById("editBookId").value = book.id;
+    document.getElementById("inputTitle").value = book.title;
+    document.getElementById("inputAuthor").value = book.author || "";
+    document.getElementById("inputReadPages").value = String(book.readPages);
+    document.getElementById("inputTotalPages").value = String(book.totalPages);
+    document.getElementById("inputStatus").value = book.status;
+    document.getElementById("formHeading").textContent = "☠ Editando: " + book.title;
+    document.getElementById("btnSaveBook").textContent = "☠ Guardar Cambios en localStorage";
+    document.getElementById("btnCancelEdit").style.display = "inline-block";
+    var delEditBtn = document.getElementById("btnDeleteEditingBook");
+    if (delEditBtn) delEditBtn.style.display = "block";
+    var box = document.getElementById("bookFormBox");
+    if (box) box.className = "form-box editing-mode";
+
+    bdSwitchTab("Libros");
+    showMessage("Editando '" + book.title + "'. Modifica y presiona 'Guardar Cambios'.", false);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function bdDeleteCurrentEditing() {
+    var editId = document.getElementById("editBookId").value;
+    if (editId) {
+      bdDeleteBook(editId);
+    }
+  }
+
+  function recordChange(detail) {
+    if (!isArr(state.changeLog)) state.changeLog = [];
+    var now = new Date();
+    var stamp = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + " (" + getTodayKey() + ")";
+    state.changeLog.unshift({
+      time: stamp,
+      text: detail
+    });
+    if (state.changeLog.length > 30) {
+      state.changeLog = state.changeLog.slice(0, 30);
+    }
+    saveState();
+  }
+
+  function renderChangeLog() {
+    var el = document.getElementById("changeLogContainer");
+    if (!el) return;
+    if (!isArr(state.changeLog) || state.changeLog.length === 0) {
+      el.innerHTML = '<div class="empty-note">Sin registros aún. Guarda o edita un libro para ver el historial en localStorage.</div>';
+      return;
+    }
+    var html = "";
+    var maxShow = Math.min(state.changeLog.length, 10);
+    for (var i = 0; i < maxShow; i++) {
+      var item = state.changeLog[i];
+      html += '<div style="border-bottom:1px dashed #000000; padding:4px 0; font-size:12px; font-family:Arial,sans-serif;">' +
+              '<strong>&#9760; ' + escapeHtml(item.time) + ':</strong> ' + escapeHtml(item.text) +
+              '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function bdDeleteBook(id) {
+    if (!id) return;
+    undoSnapshot = JSON.stringify(state);
+    var deletedTitle = "";
+    var nextBooks = [];
+    for (var i = 0; i < state.books.length; i++) {
+      if (state.books[i].id !== id) {
+        nextBooks.push(state.books[i]);
+      } else {
+        deletedTitle = state.books[i].title;
+      }
+    }
+    state.books = nextBooks;
+    if (document.getElementById("editBookId").value === id) {
+      bdResetForm();
+    }
+    recordChange("Borrado: " + (deletedTitle || "libro"));
+    saveState();
+    renderAll();
+    bindDirectButtonHandlers();
+    showMessage("☠ Libro '" + (deletedTitle || "seleccionado") + "' borrado y registrado.", true);
+  }
+
+  function bdUndoDelete() {
+    if (!undoSnapshot || isLocked("undo")) return;
+    try {
+      var restored = JSON.parse(undoSnapshot);
+      if (restored && typeof restored === "object") {
+        state.books = isArr(restored.books) ? restored.books : [];
+        state.readDates = (restored.readDates && typeof restored.readDates === "object") ? restored.readDates : {};
+        undoSnapshot = null;
+        saveState();
+        renderAll();
+        showMessage("☠ Libros restaurados.", false);
+      }
+    } catch (e) {}
+  }
+
+  function bdStepPages(id, delta) {
+    if (isLocked("step:" + id)) return;
+    for (var i = 0; i < state.books.length; i++) {
+      var b = state.books[i];
+      if (b.id === id) {
+        var nextVal = (parseInt(b.readPages, 10) || 0) + delta;
+        if (nextVal < 0) nextVal = 0;
+        if (nextVal > b.totalPages) nextVal = b.totalPages;
+        b.readPages = nextVal;
+        if (b.readPages >= b.totalPages && b.totalPages > 0) {
+          b.status = "finished";
+        } else if (b.readPages > 0 && b.status === "pending") {
+          b.status = "reading";
+        }
+        break;
+      }
+    }
+    markDateRead(getTodayKey(), true);
+    renderAll();
+    bindDirectButtonHandlers();
+    showMessage("☠ Páginas actualizadas (+5) y guardadas.", false);
+  }
+
+  function bdQuickUpdate(id) {
+    if (isLocked("quick:" + id)) return;
+    var inputEl = document.getElementById("quick_inp_" + id);
+    if (!inputEl) {
+      var allInputs = document.getElementsByTagName("input");
+      for (var k = 0; k < allInputs.length; k++) {
+        if (allInputs[k].id === "quick_inp_" + id) {
+          inputEl = allInputs[k];
+          break;
+        }
+      }
+    }
+    if (!inputEl) return;
+    var val = parseInt(inputEl.value, 10);
+    if (isNaN(val) || val < 0) val = 0;
+
+    for (var i = 0; i < state.books.length; i++) {
+      var b = state.books[i];
+      if (b.id === id) {
+        if (val > b.totalPages) val = b.totalPages;
+        b.readPages = val;
+        if (b.readPages >= b.totalPages && b.totalPages > 0) {
+          b.status = "finished";
+        } else if (b.readPages > 0 && b.status === "pending") {
+          b.status = "reading";
+        }
+        break;
+      }
+    }
+    markDateRead(getTodayKey(), true);
+    recordChange("Páginas actualizadas: " + val + " pág.");
+    renderAll();
+    bindDirectButtonHandlers();
+    showMessage("☠ Páginas guardadas en localStorage y registradas.", false);
+  }
+
+  function bdSaveBook() {
+    var titleEl = document.getElementById("inputTitle");
+    var authorEl = document.getElementById("inputAuthor");
+    var readEl = document.getElementById("inputReadPages");
+    var totalEl = document.getElementById("inputTotalPages");
+    var statusEl = document.getElementById("inputStatus");
+    var editIdEl = document.getElementById("editBookId");
+
+    var title = titleEl && titleEl.value ? String(titleEl.value).trim() : "";
+    if (!title) {
+      showMessage("Escribe el título del libro antes de guardar.", false);
+      if (titleEl) {
+        try { titleEl.focus(); } catch (e) {}
+      }
+      return;
+    }
+    var author = authorEl && authorEl.value ? String(authorEl.value).trim() : "";
+    var readPages = readEl ? parseInt(readEl.value, 10) : 0;
+    var totalPages = totalEl ? parseInt(totalEl.value, 10) : 300;
+    var status = statusEl && statusEl.value ? statusEl.value : "reading";
+
+    if (isNaN(totalPages) || totalPages < 1) totalPages = 1;
+    if (isNaN(readPages) || readPages < 0) readPages = 0;
+    if (readPages > totalPages) readPages = totalPages;
+
+    if (status === "finished" && readPages === 0) {
+      readPages = totalPages;
+    } else if (readPages === totalPages && totalPages > 0) {
+      status = "finished";
+    }
+
+    var editId = editIdEl ? editIdEl.value : "";
+    var updated = false;
+    if (editId) {
+      for (var i = 0; i < state.books.length; i++) {
+        if (state.books[i].id === editId) {
+          state.books[i].title = title;
+          state.books[i].author = author;
+          state.books[i].readPages = readPages;
+          state.books[i].totalPages = totalPages;
+          state.books[i].status = status;
+          updated = true;
+          break;
+        }
+      }
+    }
+
+    if (!updated) {
+      var newBook = {
+        id: "bk_" + String(new Date().getTime()) + "_" + String(Math.floor(Math.random() * 10000)),
+        title: title,
+        author: author,
+        readPages: readPages,
+        totalPages: totalPages,
+        status: status
+      };
+      state.books.unshift(newBook);
+    }
+
+    state.readDates[getTodayKey()] = true;
+    var logEntry = updated
+      ? ("Editado: " + title + " (" + readPages + "/" + totalPages + " págs.)")
+      : ("Guardado: " + title + " (" + readPages + "/" + totalPages + " págs.)");
+    if (!isArr(state.changeLog)) state.changeLog = [];
+    var now = new Date();
+    var stamp = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + " (" + getTodayKey() + ")";
+    state.changeLog.unshift({ time: stamp, text: logEntry });
+    if (state.changeLog.length > 30) state.changeLog = state.changeLog.slice(0, 30);
+
+    bdResetForm();
+    var lsOk = saveState();
+    renderAll();
+    bindDirectButtonHandlers();
+    setElText("countBadge", state.books.length);
+    setElText("librosViewCount", state.books.length);
+    setElText("liveSavedCount", state.books.length);
+    var storageMode = lsOk ? "localStorage OK" : "sesión/memoria";
+    showMessage(updated
+      ? "☠ Guardado (" + storageMode + ", total: " + state.books.length + "): " + title
+      : "☠ Libro '" + title + "' guardado (" + storageMode + ", total: " + state.books.length + ").", false);
+  }
+
+  function bdQuickToday() {
+    markDateRead(getTodayKey(), false);
+    renderAll();
+  }
+
+  function bdClearAll() {
+    if (state.books.length === 0) {
+      showMessage("La lista ya está vacía.", false);
+      return;
+    }
+    undoSnapshot = JSON.stringify(state);
+    state.books = [];
+    bdResetForm();
+    saveState();
+    renderAll();
+    bindDirectButtonHandlers();
+    showMessage("☠ Todos los libros fueron borrados.", true);
+  }
+
+  function bdChangeMonth(delta) {
+    if (isLocked("month:" + delta)) return;
+    viewMonth += delta;
+    if (viewMonth < 0) {
+      viewMonth = 11;
+      viewYear--;
+    } else if (viewMonth > 11) {
+      viewMonth = 0;
+      viewYear++;
+    }
+    renderCalendar();
+  }
+
+  function bdExportJson() {
+    if (isLocked("export-json")) return;
+    var area = document.getElementById("backupArea");
+    if (!area) return;
+    area.value = JSON.stringify(state);
+    try {
+      area.focus();
+      area.select();
+    } catch (e) {}
+    showMessage("Respaldo JSON listo para copiar.", false);
+  }
+
+  function bdImportJson() {
+    if (isLocked("import-json")) return;
+    var area = document.getElementById("backupArea");
+    if (!area || !area.value.trim()) {
+      showMessage("Pega primero el texto JSON en el cuadro.", false);
+      return;
+    }
+    try {
+      var parsed = JSON.parse(area.value.trim());
+      if (parsed && typeof parsed === "object") {
+        state.books = isArr(parsed.books) ? parsed.books : [];
+        state.readDates = (parsed.readDates && typeof parsed.readDates === "object") ? parsed.readDates : {};
+        saveState();
+        renderAll();
+        showMessage("☠ Respaldo restaurado y guardado.", false);
+      } else {
+        showMessage("Formato de respaldo inválido.", false);
+      }
+    } catch (e) {
+      showMessage("No se pudo leer el texto JSON.", false);
+    }
+  }
+
+  function bdDownloadHtmlSnapshot() {
+    if (isLocked("download-html")) return;
+    saveState();
+    var rawDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    var serialized = JSON.stringify(state);
+    rawDoc = rawDoc.replace(
+      /(<script id="initialStateSeed" type="application\/json">)[\s\S]*?(<\/script>)/,
+      "$1" + serialized + "$2"
+    );
+    try {
+      var blob = new Blob([rawDoc], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "biblioteca_damar_guardada.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+      showMessage("☠ Descargando 'biblioteca_damar_guardada.html' con todos tus cambios.", false);
+    } catch (e) {
+      bdExportJson();
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderSpines() {
+    var container = document.getElementById("spinesContainer");
+    if (!container) return;
+    if (!isArr(state.books) || state.books.length === 0) {
+      container.innerHTML = '<div class="empty-note">Tu estantería está vacía. Toca "Mis Libros" para agregar tus lecturas.</div>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < state.books.length; i++) {
+      var book = state.books[i];
+      var readP = parseInt(book.readPages, 10) || 0;
+      var totP = parseInt(book.totalPages, 10) || 1;
+      var pct = totP > 0 ? Math.round((readP / totP) * 100) : 0;
+      var cls = "spine-item " + (book.status || "reading");
+      var safeId = escapeHtml(book.id);
+      var dynamicH = Math.min(195, Math.max(138, 128 + Math.round((pct / 100) * 60)));
+
+      html += '<div role="button" tabindex="0" class="' + cls + '" style="height:' + dynamicH + 'px;" onclick="bdStartEdit(\'' + safeId + '\'); return false;">' +
+              '<span class="spine-pct">' + pct + '%</span>' +
+              '<div class="spine-top-line">' +
+              '<span class="spine-title">' + escapeHtml(book.title || "Sin título") + '</span>' +
+              '</div>' +
+              '<div class="spine-meta">' + readP + '/' + totP + '</div>' +
+              '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderBooksList() {
+    var container = document.getElementById("booksListContainer");
+    if (!container) return;
+    if (state.books.length === 0) {
+      container.innerHTML = '<div class="empty-note">Aún no has agregado libros. Completa el formulario de arriba y presiona "Guardar Libro".</div>';
+      return;
+    }
+
+    var statusLabels = {
+      reading: "LEYENDO",
+      pending: "POR LEER",
+      finished: "TERMINADO"
+    };
+
+    var html = "";
+    for (var i = 0; i < state.books.length; i++) {
+      var book = state.books[i];
+      var pct = book.totalPages > 0 ? Math.round((book.readPages / book.totalPages) * 100) : 0;
+      var safeId = escapeHtml(book.id);
+
+      html += '<div class="book-card">' +
+              '<div class="book-card-header">' +
+              '<div>' +
+              '<div class="book-title">&#9760; ' + escapeHtml(book.title) + '</div>' +
+              (book.author ? '<div class="book-author">' + escapeHtml(book.author) + '</div>' : '') +
+              '</div>' +
+              '<span class="badge">' + (statusLabels[book.status] || "LEYENDO") + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px;font-family:Arial,sans-serif;">Progreso: ' + book.readPages + ' / ' + book.totalPages + ' págs. (' + pct + '%)</div>' +
+              '<div class="progress-wrap"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+              '<div class="book-controls">' +
+              '<input type="number" id="quick_inp_' + safeId + '" min="0" max="' + book.totalPages + '" value="' + book.readPages + '" class="page-quick-input" onchange="bdQuickUpdate(\'' + safeId + '\')" aria-label="Páginas leídas">' +
+              '<button type="button" class="btn btn-sm" data-action="quick" data-id="' + safeId + '" onclick="bdQuickUpdate(\'' + safeId + '\'); return false;">Guardar Págs</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="step5" data-id="' + safeId + '" onclick="bdStepPages(\'' + safeId + '\', 5); return false;">+5</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="' + safeId + '" onclick="bdStartEdit(\'' + safeId + '\'); return false;">Editar</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="' + safeId + '" onclick="bdDeleteBook(\'' + safeId + '\'); return false;">&#9760; Borrar Libro</button>' +
+              '</div>' +
+              '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderCalendar() {
+    var label = document.getElementById("calMonthLabel");
+    if (label) label.textContent = MONTHS_ES[viewMonth] + " " + viewYear;
+
+    var grid = document.getElementById("calendarGrid");
+    if (!grid) return;
+
+    var weekDays = ["L", "M", "X", "J", "V", "S", "D"];
+    var html = '<div class="cal-row">';
+    for (var w = 0; w < 7; w++) {
+      html += '<div class="cal-cell cal-head">' + weekDays[w] + '</div>';
+    }
+    html += '</div>';
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var startOffset = (firstDay === 0) ? 6 : (firstDay - 1);
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var todayKey = getTodayKey();
+
+    var dayCounter = 1;
+    for (var row = 0; row < 6; row++) {
+      if (dayCounter > daysInMonth) break;
+      html += '<div class="cal-row">';
+      for (var col = 0; col < 7; col++) {
+        if ((row === 0 && col < startOffset) || dayCounter > daysInMonth) {
+          html += '<div class="cal-cell empty"></div>';
+        } else {
+          var dObj = new Date(viewYear, viewMonth, dayCounter);
+          var key = formatDateKey(dObj);
+          var isRead = !!state.readDates[key];
+          var cls = "cal-cell" + (isRead ? " read-day" : "") + (key === todayKey ? " today" : "");
+          var cellText = isRead ? ("&#9760; " + dayCounter) : String(dayCounter);
+          html += '<div class="' + cls + '" onclick="bdToggleDate(\'' + key + '\'); return false;">' + cellText + '</div>';
+          dayCounter++;
+        }
+      }
+      html += '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function setElText(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  }
+
+  function renderAll() {
+    var readingCount = 0;
+    var finishedCount = 0;
+    for (var i = 0; i < state.books.length; i++) {
+      if (state.books[i].status === "reading") readingCount++;
+      if (state.books[i].status === "finished") finishedCount++;
+    }
+
+    var streaks = calculateStreaks();
+
+    setElText("countBadge", state.books.length);
+    setElText("streakBadge", streaks.current);
+
+    setElText("statStreak", streaks.current);
+    setElText("statReading", readingCount);
+    setElText("statFinished", finishedCount);
+
+    setElText("calCurrentStreak", streaks.current);
+    setElText("calBestStreak", streaks.best);
+    setElText("calTotalDays", streaks.total);
+
+    renderSpines();
+    renderChangeLog();
+    renderBooksList();
+    renderCalendar();
+    enableAllControls();
+  }
+
+  function attachTapAction(el, fn) {
+    if (!el) return;
+    el.disabled = false;
+    el.removeAttribute("disabled");
+    el.style.pointerEvents = "auto";
+    el.style.opacity = "1";
+    el.style.cursor = "pointer";
+    var handler = function(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      fn();
+      return false;
+    };
+    el.onclick = handler;
+  }
+
+  
+  function attachResilientTap(el, fn) {
+    if (!el || typeof fn !== "function") return;
+    var lastTouchTime = 0;
+    try {
+      el.addEventListener("touchend", function(ev) {
+        lastTouchTime = new Date().getTime();
+        if (ev && ev.preventDefault) ev.preventDefault();
+        fn(ev);
+      }, false);
+    } catch (e1) {}
+    el.onclick = function(ev) {
+      var now = new Date().getTime();
+      if (lastTouchTime && (now - lastTouchTime) < 400) {
+        return false;
+      }
+      if (ev && ev.preventDefault) ev.preventDefault();
+      fn(ev);
+      return false;
+    };
+  }
+
+  function bindDirectButtonHandlers() {
+      var directSaveBtn = document.getElementById("btnSaveBook");
+    if (directSaveBtn) {
+      directSaveBtn.disabled = false;
+      directSaveBtn.removeAttribute("disabled");
+      directSaveBtn.style.pointerEvents = "auto";
+      directSaveBtn.style.opacity = "1";
+      directSaveBtn.onclick = function(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        window.bdForceSaveNow();
+        return false;
+      };
+    }
+    attachTapAction(document.getElementById("btnDeleteEditingBook"), function() {
+      bdDeleteCurrentEditing();
+    });
+    attachTapAction(document.getElementById("btnCancelEdit"), function() {
+      bdResetForm();
+    });
+    attachTapAction(document.getElementById("btnClearAll"), function() {
+      bdClearAll();
+    });
+    attachTapAction(document.getElementById("btnQuickToday"), function() {
+      bdQuickToday();
+    });
+    attachTapAction(document.getElementById("btnUndoDelete"), function() {
+      bdUndoDelete();
+    });
+    attachTapAction(document.getElementById("btnDownloadHtml"), function() {
+      bdDownloadHtmlSnapshot();
+    });
+    attachTapAction(document.getElementById("btnExportJson"), function() {
+      bdExportJson();
+    });
+    attachTapAction(document.getElementById("btnImportJson"), function() {
+      bdImportJson();
+    });
+    attachTapAction(document.getElementById("btnPrevMonth"), function() {
+      bdChangeMonth(-1);
+    });
+    attachTapAction(document.getElementById("btnNextMonth"), function() {
+      bdChangeMonth(1);
+    });
+
+    var formBox = document.getElementById("bookFormBox");
+    if (formBox) {
+      formBox.onsubmit = function(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        bdSaveBook();
+        return false;
+      };
+    }
+
+    var tabMap = { tabPortada: "Portada", tabLibros: "Libros", tabRacha: "Racha" };
+    for (var k in tabMap) {
+      if (tabMap.hasOwnProperty(k)) {
+        (function(elId, tName) {
+          var tEl = document.getElementById(elId);
+          if (tEl) {
+            tEl.disabled = false;
+            tEl.removeAttribute("disabled");
+            tEl.style.pointerEvents = "auto";
+            attachResilientTap(tEl, function() {
+              bdSwitchTab(tName);
+            });
+          }
+        })(k, tabMap[k]);
+      }
+    }
+
+    var formFields = ["inputTitle", "inputAuthor", "inputReadPages", "inputTotalPages", "inputStatus"];
+    for (var f = 0; f < formFields.length; f++) {
+      var fEl = document.getElementById(formFields[f]);
+      if (fEl) {
+        fEl.disabled = false;
+        fEl.removeAttribute("disabled");
+        fEl.oninput = function() { bdAutoSaveDraft(); };
+        fEl.onchange = function() { bdAutoSaveDraft(); };
+      }
+    }
+
+    var listContainer = document.getElementById("booksListContainer");
+    if (listContainer) {
+      var actionBtns = listContainer.getElementsByTagName("button");
+      for (var b = 0; b < actionBtns.length; b++) {
+        (function(btn) {
+          btn.disabled = false;
+          btn.removeAttribute("disabled");
+          btn.style.pointerEvents = "auto";
+          btn.style.opacity = "1";
+          var act = btn.getAttribute("data-action");
+          var bid = btn.getAttribute("data-id");
+          if (act && bid) {
+            btn.onclick = function(ev) {
+              if (ev && ev.preventDefault) ev.preventDefault();
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (act === "quick") bdQuickUpdate(bid);
+              else if (act === "step5") bdStepPages(bid, 5);
+              else if (act === "edit") bdStartEdit(bid);
+              else if (act === "delete") bdDeleteBook(bid);
+              return false;
+            };
+          }
+        })(actionBtns[b]);
+      }
+    }
+  }
+
+  window.bdForceSaveNow = function() {
+    try {
+      var titleEl = document.getElementById("inputTitle");
+      var authorEl = document.getElementById("inputAuthor");
+      var readEl = document.getElementById("inputReadPages");
+      var totalEl = document.getElementById("inputTotalPages");
+      var statusEl = document.getElementById("inputStatus");
+      var editIdEl = document.getElementById("editBookId");
+
+      var title = titleEl && titleEl.value ? String(titleEl.value).trim() : "";
+      if (!title) {
+        var msg = "Escribe el título del libro antes de guardar.";
+        showMessage(msg, false);
+        if (titleEl) { try { titleEl.focus(); } catch (e0) {} }
+        return false;
+      }
+
+      var author = authorEl && authorEl.value ? String(authorEl.value).trim() : "";
+      var readPages = readEl ? parseInt(readEl.value, 10) : 0;
+      var totalPages = totalEl ? parseInt(totalEl.value, 10) : 300;
+      var status = statusEl && statusEl.value ? statusEl.value : "reading";
+
+      if (isNaN(totalPages) || totalPages < 1) totalPages = 1;
+      if (isNaN(readPages) || readPages < 0) readPages = 0;
+      if (readPages > totalPages) readPages = totalPages;
+      if (status === "finished" && readPages === 0) {
+        readPages = totalPages;
+      } else if (readPages === totalPages && totalPages > 0) {
+        status = "finished";
+      }
+
+      var editId = editIdEl ? String(editIdEl.value || "") : "";
+      var updated = false;
+      if (editId) {
+        for (var i = 0; i < state.books.length; i++) {
+          if (String(state.books[i].id) === editId) {
+            state.books[i].title = title;
+            state.books[i].author = author;
+            state.books[i].readPages = readPages;
+            state.books[i].totalPages = totalPages;
+            state.books[i].status = status;
+            updated = true;
+            break;
+          }
+        }
+      }
+
+      if (!updated) {
+        state.books.unshift({
+          id: "bk_" + String(new Date().getTime()) + "_" + String(Math.floor(Math.random() * 10000)),
+          title: title,
+          author: author,
+          readPages: readPages,
+          totalPages: totalPages,
+          status: status
+        });
+      }
+
+      state.readDates[getTodayKey()] = true;
+      var now = new Date();
+      var stamp = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + " (" + getTodayKey() + ")";
+      var logEntry = updated
+        ? ("Editado: " + title + " (" + readPages + "/" + totalPages + " págs.)")
+        : ("Guardado: " + title + " (" + readPages + "/" + totalPages + " págs.)");
+      if (!isArr(state.changeLog)) state.changeLog = [];
+      state.changeLog.unshift({ time: stamp, text: logEntry });
+      if (state.changeLog.length > 30) state.changeLog = state.changeLog.slice(0, 30);
+
+      bdResetForm();
+      var lsOk = saveState();
+      renderAll();
+      bindDirectButtonHandlers();
+
+      var badgeEl = document.getElementById("countBadge");
+      if (badgeEl) badgeEl.textContent = String(state.books.length);
+      var viewCntEl = document.getElementById("librosViewCount");
+      if (viewCntEl) viewCntEl.textContent = String(state.books.length);
+      var liveCntEl = document.getElementById("liveSavedCount");
+      if (liveCntEl) liveCntEl.textContent = String(state.books.length);
+
+      var modeTxt = lsOk ? "localStorage OK" : "sesión/memoria";
+      var finalMsg = updated
+        ? ("☠ Guardado (" + modeTxt + ", total: " + state.books.length + "): " + title)
+        : ("☠ Libro '" + title + "' guardado (" + modeTxt + ", total: " + state.books.length + ").");
+      var liveBox = document.getElementById("liveSaveBox");
+      if (liveBox) {
+        liveBox.textContent = finalMsg + " · Total: " + state.books.length;
+      }
+      showMessage(finalMsg, false);
+      return true;
+    } catch (err) {
+      var errText = "Error al guardar: " + (err && err.message ? err.message : String(err));
+      try { showMessage(errText, false); } catch (e2) {}
+      return false;
+    }
+  };
+
+  loadState();
+  updateKindleClock();
+  renderAll();
+  bdRestoreDraft();
+  bdSwitchTab("Portada");
+  bindDirectButtonHandlers();
+</script>
+</body>
+</html>
